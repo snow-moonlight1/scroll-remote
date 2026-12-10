@@ -35,6 +35,32 @@ export function createDeck({scenes, i18n}) {
 
   // ---------- three.js ----------
   const stage = $('stage'), gl = $('gl'), ov = $('ov'), g = ov.getContext('2d');
+  const stageHtml = $('stageHtml'), imgModal = $('imgModal'), imgModalImg = $('imgModalImg'), imgModalCap = $('imgModalCap');
+  const closeImgModal = () => { if (imgModal) imgModal.hidden = true; };
+  if ($('imgModalClose')) $('imgModalClose').onclick = closeImgModal;
+  if (imgModal) imgModal.addEventListener('click', e => { if (e.target === imgModal) closeImgModal(); });
+  if (stageHtml) stageHtml.addEventListener('click', e => {
+    const btn = e.target.closest('.ev-thumb');
+    if (!btn || !imgModal) return;
+    e.stopPropagation();
+    imgModalImg.src = btn.dataset.src || '';
+    imgModalCap.textContent = btn.dataset.cap || '';
+    imgModal.hidden = false;
+  });
+  let htmlScene = -1;
+  function syncStageHtml(sc, idx) {
+    if (!stageHtml) return;
+    if (sc && sc.html) {
+      if (htmlScene !== idx) {
+        stageHtml.innerHTML = typeof sc.html === 'function' ? sc.html(LANG) : sc.html;
+        htmlScene = idx;
+      }
+      stageHtml.hidden = false;
+    } else {
+      stageHtml.hidden = true;
+      if (htmlScene !== -1) { stageHtml.innerHTML = ''; htmlScene = -1; }
+    }
+  }
   const R3 = new THREE.WebGLRenderer({canvas: gl, antialias: true, powerPreference: 'high-performance'});
   R3.toneMapping = THREE.ACESFilmicToneMapping; R3.outputColorSpace = THREE.SRGBColorSpace;
   const cam = new THREE.PerspectiveCamera(32, W / H, .05, 200);
@@ -94,7 +120,7 @@ export function createDeck({scenes, i18n}) {
     STEPS.forEach((st, k) => { stepEls[k].querySelector('p').textContent = T(st.txt); const h = stepEls[k].querySelector('h2'); if (h) h.textContent = T(scenes[st.scene].title); });
     segEls.forEach((b, i) => b.title = T(scenes[i].title));
     cntEls.forEach(el => el.title = LANG === 'zh' ? '点击输入页码跳转' : 'Click to type a page number');
-    prevK = -1;
+    prevK = -1; htmlScene = -1;
   }
 
   // ---------- timeline ----------
@@ -127,6 +153,7 @@ export function createDeck({scenes, i18n}) {
     if (['ArrowDown', 'PageDown'].includes(e.key) || (MODE === 'screen' && [' ', 'ArrowRight', 'Enter'].includes(e.key))) { e.preventDefault(); deck.go(1); }
     else if (['ArrowUp', 'PageUp'].includes(e.key) || (MODE === 'screen' && ['ArrowLeft', 'Backspace'].includes(e.key))) { e.preventDefault(); deck.go(-1); }
     else if (MODE === 'screen' && (e.key === 'f' || e.key === 'F')) toggleFS();
+    else if (e.key === 'Escape' && imgModal && !imgModal.hidden) closeImgModal();
     else if (e.key === 'Escape' && document.body.classList.contains('expand')) setExpand(false);
   });
   $('bLang').onclick = () => deck.setLang(LANG === 'zh' ? 'en' : 'zh');
@@ -158,7 +185,7 @@ export function createDeck({scenes, i18n}) {
 
   // ---------- stage interaction: drag = rotate, pinch / ctrl+wheel = zoom, double-click = reset ----------
   let has3d = false; const ptrs = new Map(); let pinch0 = 0, zoom0 = 1;
-  stage.addEventListener('pointerdown', e => { if (!has3d || e.target.closest('button')) return; ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY}); stage.setPointerCapture(e.pointerId); stage.classList.add('grabbing');
+  stage.addEventListener('pointerdown', e => { if (!has3d || e.target.closest('button,a,.stage-html')) return; ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY}); stage.setPointerCapture(e.pointerId); stage.classList.add('grabbing');
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = U.zoom; } });
   stage.addEventListener('pointermove', e => { const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0 > 0) U.zoom = clamp(zoom0 * pinch0 / d, .35, 2.5); }
@@ -176,7 +203,7 @@ export function createDeck({scenes, i18n}) {
   stage.addEventListener('pointerdown', e => { tapX = e.clientX; tapY = e.clientY; tapT = performance.now(); tapMoved = false; }, true);
   stage.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - tapX, e.clientY - tapY) > 8) tapMoved = true; }, true);
   function setExpand(on) { const sw = document.querySelector('.stagewrap'); sw.style.minHeight = on ? sw.offsetHeight + 'px' : ''; document.body.classList.toggle('expand', on); }
-  stage.addEventListener('click', e => { if (MODE !== 'normal' || !isPhone() || document.body.classList.contains('expand') || e.target.closest('button') || tapMoved || performance.now() - tapT > 450) return; setExpand(true); });
+  stage.addEventListener('click', e => { if (MODE !== 'normal' || !isPhone() || document.body.classList.contains('expand') || e.target.closest('button,a,.ev-thumb') || tapMoved || performance.now() - tapT > 450) return; setExpand(true); });
   $('eClose').onclick = () => setExpand(false); $('ePrev').onclick = () => deck.go(-1); $('eNext').onclick = () => deck.go(1);
 
   // ---------- render loop ----------
@@ -197,6 +224,7 @@ export function createDeck({scenes, i18n}) {
     const k = Math.min(STEPS.length - 1, Math.floor(Gcur)), st = STEPS[k], sc = scenes[st.scene];
     const p = clamp((st.j + (Gcur - k)) / st.n);
     if (st.scene !== lastScene) { lastScene = st.scene; fadeT = 0; if (!(MODE === 'screen' && deck.followRemote)) resetView(); }
+    syncStageHtml(sc, st.scene);
     fadeT = Math.min(1, fadeT + dt / .35);
     // 3D
     scenes.forEach(s => s.group && (s.group.visible = s === sc));

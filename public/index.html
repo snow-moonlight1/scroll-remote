@@ -32,6 +32,7 @@
     <div class="expbg"></div>
     <div class="stage" id="stage">
       <canvas id="gl"></canvas><canvas id="ov"></canvas>
+      <div class="stage-html" id="stageHtml" hidden></div>
       <div class="exp-ic" aria-hidden="true">⤢</div>
       <div class="hud" id="hud">
         <button id="bReset" type="button">⟲</button>
@@ -47,6 +48,14 @@
       <div class="bar" id="bar" role="slider" tabindex="0" aria-label="Progress"><div class="head" id="head"></div></div>
     </div>
   </section>
+</div>
+
+<div class="img-modal" id="imgModal" hidden role="dialog" aria-modal="true">
+  <div class="img-modal-box">
+    <button class="img-modal-close" id="imgModalClose" type="button" aria-label="Close">✕</button>
+    <img id="imgModalImg" alt="">
+    <div class="img-modal-cap" id="imgModalCap"></div>
+  </div>
 </div>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
