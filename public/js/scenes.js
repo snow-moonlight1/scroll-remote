@@ -1,4 +1,4 @@
-// XX校区老教室智慧改造方案 · 手机遥控滚动式交互演示（13 场景与 PPT 逐页对应）
+// XX校区老教室智慧改造方案 · 手机遥控滚动式交互演示（15 场景：15 页（13 页与 PPT 逐页对应 + 2 页核价与案例出处核查） + 2 页核价与案例出处核查）
 // A scene = { title, steps[], setup(group, ctx)?, update(p, env)?, cam(p)?, draw(d, p, env)? }
 import {clamp, lerp, ease, ramp, W, H} from './engine.js';
 
@@ -36,7 +36,7 @@ function pill(d, s, x, y, bg, fg = '#05080D', a = 1, sz = 24) {
 
 function pageHeader(d, num, title, sub, a = 1) {
   const g = d.g;
-  d.text(`${num} / 13`, 96, 84, {s: 24, w: 800, c: TEAL, alpha: a});
+  d.text(`${num} / 15`, 96, 84, {s: 24, w: 800, c: TEAL, alpha: a});
   d.text(title, 206, 84, {s: 44, w: 800, c: INK, alpha: a});
   if (sub) d.text(sub, 206, 136, {s: 23, w: 500, c: DIM, alpha: a});
   g.save();
@@ -148,183 +148,491 @@ const s01Cover = {
   },
 };
 
+// ---- 3D→2D 引线标注辅助（跟随 3D 模型旋转缩放） ----
+function drawCallout(d, worldPt, lx, ly, label, col, alpha = 1, align = 'left') {
+  if (alpha <= 0.02) return;
+  const g = d.g;
+  const [sx, sy] = d.toScreen(worldPt);
+  const txt = d.T(label);
+  const sz = 20;
+  const tw = d.width(txt, 700, sz);
+  const padX = 18;
+  const bw = tw + padX * 2;
+  const bh = 38;
+  const bx = align === 'right' ? lx - bw : align === 'center' ? lx - bw / 2 : lx;
+  const by = ly - bh / 2;
+  const anchorX = align === 'right' ? lx : align === 'center' ? lx : lx;
+  const elbowX = align === 'right' ? lx + 18 : align === 'center' ? (sx + lx) * 0.5 : lx - 18;
+
+  g.save();
+  g.globalAlpha = clamp(alpha);
+  // Leader line (anchor dot -> elbow -> badge edge)
+  g.strokeStyle = col;
+  g.lineWidth = 2.4;
+  g.beginPath();
+  g.moveTo(sx, sy);
+  g.lineTo(elbowX, ly);
+  g.lineTo(anchorX, ly);
+  g.stroke();
+  // Anchor dot on 3D object
+  g.fillStyle = col;
+  g.beginPath();
+  g.arc(sx, sy, 6, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = '#05080D';
+  g.lineWidth = 2;
+  g.stroke();
+  g.restore();
+
+  // Badge pill
+  rbox(g, bx, by, bw, bh, 10, 'rgba(9,14,26,0.92)', col, 2, alpha);
+  d.text(txt, bx + padX, ly + 1, {s: sz, w: 700, c: INK, a: 'left', alpha});
+}
+
+function makeKeycapTexture(THREE, num, title, sub, col) {
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#151E2E';
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(10, 10, 236, 236);
+  // Top LED bar
+  ctx.fillStyle = col;
+  ctx.fillRect(48, 28, 160, 14);
+  // Number
+  ctx.fillStyle = col;
+  ctx.font = '800 38px system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(num, 128, 86);
+  // Key title
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '800 44px system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillText(title, 128, 152);
+  // Sub hint
+  if (sub) {
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = '600 24px system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText(sub, 128, 206);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 // ================================================================ 02. 3D 智慧教室防干扰点位模型
 const s02Classroom3D = {
   title: {zh: '02 到底改了什么：3D 教室点位', en: '02 3D Classroom Layout'},
   steps: [
     {
-      zh: '看这间 60 到 80 座老教室的 3D 模型（手机上能直接拖动旋转）：第一处，换顺手“教学三大件”——反光投影换成 86 寸防眩光 4K 大屏，装前后双机位录播，换充电座无线麦和吸顶拾音麦；原来的空调、功放和光纤只要没坏，全留着省钱。',
-      en: 'Drag the 3D classroom to orbit. First, upgrade the teaching trio: 86" anti-glare 4K display, dual-camera recording, and rechargeable wireless + ceiling mics, while keeping working AC, amp, and fiber.',
+      zh: '看这间 60 到 80 座老教室的 3D 模型（手机上能直接拖动旋转）：第一处，换顺手“教学三大件”——反光投影换成 86 寸防眩光 4K 大屏，装前后双机位跟踪录播，配充电座无线麦和吸顶拾音麦；还能用的旧空调、功放和光纤全留着省钱。',
+      en: 'Drag the 3D classroom to orbit. First, upgrade the teaching trio: 86" anti-glare 4K display, dual-camera tracking, and wireless + ceiling mics, while keeping working AC, amp, and fiber.',
     },
     {
-      zh: '第二处，让灯和空调按课表自己开关：天花板装 4 个毫米波雷达，只感人、不拍脸；走廊内墙 1.5 米高装 2 个四合一传感器，专门避开右边黄色的西晒区和红色空调出风口 1.5 米范围，防止测不准。全连到左上角设备柜里的边缘网关。',
-      en: 'Second, schedule-driven lighting and AC: 4 ceiling mmWave radars (no faces) + 2 corridor-wall sensors placed outside the amber sunlit zone and red 1.5m AC airflow domes.',
+      zh: '第二处，让灯和空调按课表自己开关：天花板装 4 个毫米波雷达，只感人、不拍脸；走廊内墙 1.5 米高装 2 个四合一传感器，专门避开右边黄色西晒区和红色空调出风口 1.5 米范围，防止测不准。全连到左上角设备柜里的边缘网关。',
+      en: 'Second, schedule-driven lighting and AC: 4 ceiling mmWave radars (no faces) + 2 wall sensors placed clear of the sunlit window zone and 1.5m AC airflow domes, wired to the front-left edge gateway.',
     },
     {
-      zh: '第三处，讲台嵌一块 4 个实体按键的面板，平时全自动、出状况随时手动接管。所有点位按沈迪科老师讲的做法，水电施工前就签字定案，省得装完拆了重来。',
-      en: 'Third, a 4-key physical panel on the podium for instant manual takeover. Every installation point is signed off before wiring starts.',
+      zh: '第三处，聚焦讲台：嵌一块 4 键物理面板——①上课、②板书护眼、③讨论、④一键下课（长按 3 秒防误触）。平时全自动，断网或网关死机时硬线直连配电箱照常开灯。所有点位在水电施工前签字定案。',
+      en: 'Third, zooming into the podium: a 4-key physical panel (Class / Board / Discuss / End Class 3s hold) with hardwired lighting bypass for 100% uptime even offline.',
     },
   ],
   setup(g, {THREE}) {
     const room = new THREE.Group();
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.1, 3.6), mat(THREE, 0x111827, {roughness: 0.7}));
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.1, 3.6), mat(THREE, 0x111827, {roughness: 0.75}));
     floor.position.y = -0.05;
     room.add(floor);
     const frame = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(4.8, 1.45, 3.6)),
-      new THREE.LineBasicMaterial({color: 0x475569, transparent: true, opacity: 0.6})
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(4.8, 1.48, 3.6)),
+      new THREE.LineBasicMaterial({color: 0x475569, transparent: true, opacity: 0.55})
     );
-    frame.position.y = 0.725;
+    frame.position.y = 0.74;
     room.add(frame);
 
-    const sMat = mat(THREE, 0x1e293b, {roughness: 0.7});
+    // Base seats & blackboards (always present as classroom context)
+    const sMat = mat(THREE, 0x1e293b, {roughness: 0.75});
     for (let r = 0; r < 6; r++) {
       for (let c = 0; c < 8; c++) {
-        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.2), sMat);
-        seat.position.set(-1.62 + c * 0.44 + (c >= 4 ? 0.22 : 0), 0.08, -0.45 + r * 0.38);
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.15, 0.2), sMat);
+        seat.position.set(-1.62 + c * 0.44 + (c >= 4 ? 0.22 : 0), 0.075, -0.45 + r * 0.38);
         room.add(seat);
       }
     }
-
-    const trio = new THREE.Group();
-    const screen = new THREE.Mesh(
-      new THREE.BoxGeometry(1.75, 0.85, 0.07),
-      new THREE.MeshStandardMaterial({color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.85})
-    );
-    screen.position.set(0, 0.72, -1.74);
-    trio.add(screen);
     for (const bx of [-1.42, 1.42]) {
-      const bb = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.75, 0.04), mat(THREE, 0x334155));
-      bb.position.set(bx, 0.7, -1.76);
-      trio.add(bb);
+      const bb = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.72, 0.04), mat(THREE, 0x1e293b));
+      bb.position.set(bx, 0.72, -1.76);
+      room.add(bb);
     }
-    const camMat = new THREE.MeshStandardMaterial({color: 0x60a5fa, emissive: 0x2563eb, emissiveIntensity: 0.7});
-    const camRear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 16), camMat);
-    camRear.rotation.x = -Math.PI / 2;
-    camRear.position.set(0, 1.25, 1.72);
+    // Base podium desk
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.46, 0.48), mat(THREE, 0x334155, {roughness: 0.55}));
+    desk.position.set(0, 0.23, -1.15);
+    room.add(desk);
+    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.03, 0.52), mat(THREE, 0x475569, {roughness: 0.4}));
+    deskTop.position.set(0, 0.47, -1.15);
+    room.add(deskTop);
+
+    // Base AC units on right wall (neutral gray in Step 1 so we can point out reuse)
+    const acUnits = [];
+    for (const az of [-1.42, 1.42]) {
+      const ac = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.48), mat(THREE, 0x475569));
+      ac.position.set(2.22, 1.18, az);
+      room.add(ac);
+      acUnits.push(ac);
+    }
+    this.acUnits = acUnits;
+
+    // Anchor helper (invisible Object3D attached inside room so worldPos tracks rotation)
+    const mkAnchor = (parent, x, y, z) => {
+      const o = new THREE.Object3D();
+      o.position.set(x, y, z);
+      parent.add(o);
+      return o;
+    };
+    this.anchors = {};
+
+    // ---------------- STEP 1 LAYER: 教学三大件（独享显示，切到 Step 2/3 隐藏） ----------------
+    const trio = new THREE.Group();
+    // 86" Anti-glare 4K Screen with bezel
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.94, 0.06), mat(THREE, 0x0f172a));
+    bezel.position.set(0, 0.74, -1.75);
+    trio.add(bezel);
+    const screen = new THREE.Mesh(
+      new THREE.BoxGeometry(1.74, 0.84, 0.07),
+      new THREE.MeshStandardMaterial({color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9})
+    );
+    screen.position.set(0, 0.74, -1.735);
+    trio.add(screen);
+    this.anchors.screen = mkAnchor(trio, 0, 1.12, -1.73);
+
+    // Detailed PTZ 4K Tracking Camera builder
+    const buildPTZCam = (x, y, z, yaw) => {
+      const cg = new THREE.Group();
+      cg.position.set(x, y, z);
+      cg.rotation.y = yaw;
+      // Ceiling/wall mount stem
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.16, 12), mat(THREE, 0x94a3b8));
+      stem.position.y = 0.09;
+      cg.add(stem);
+      // Camera body
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.22), mat(THREE, 0x1e293b, {metalness: 0.3}));
+      cg.add(body);
+      // Lens barrel pointing +Z
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.062, 0.12, 18), mat(THREE, 0x0f172a, {metalness: 0.5}));
+      barrel.rotation.x = Math.PI / 2;
+      barrel.position.z = 0.14;
+      cg.add(barrel);
+      // Glowing lens ring
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.052, 0.011, 10, 24),
+        new THREE.MeshStandardMaterial({color: 0x60a5fa, emissive: 0x3b82f6, emissiveIntensity: 1.4})
+      );
+      ring.position.z = 0.20;
+      cg.add(ring);
+      // Subtle FOV frustum cone pointing +Z
+      const fov = new THREE.Mesh(
+        new THREE.ConeGeometry(0.32, 0.82, 4, 1, true),
+        new THREE.MeshBasicMaterial({color: 0x60a5fa, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false})
+      );
+      fov.rotation.x = -Math.PI / 2;
+      fov.rotation.y = Math.PI / 4;
+      fov.position.z = 0.62;
+      cg.add(fov);
+      return cg;
+    };
+    // Rear camera (tracks teacher at podium, facing -Z)
+    const camRear = buildPTZCam(0, 1.32, 1.62, Math.PI);
     trio.add(camRear);
-    const camFront = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 16), camMat);
-    camFront.rotation.x = Math.PI / 2;
-    camFront.position.set(1.7, 1.25, -1.68);
+    this.anchors.camRear = mkAnchor(trio, 0, 1.32, 1.62);
+    // Front camera (tracks students, facing +Z)
+    const camFront = buildPTZCam(1.55, 1.32, -1.58, -0.35);
     trio.add(camFront);
-    const micMat = new THREE.MeshStandardMaterial({color: 0x2dd4bf, emissive: 0x0d9488, emissiveIntensity: 0.8});
-    for (const mx of [-0.95, 0.95]) {
-      const mic = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), micMat);
-      mic.position.set(mx, 1.38, 0.15);
-      trio.add(mic);
+    this.anchors.camFront = mkAnchor(trio, 1.55, 1.32, -1.58);
+
+    // Detailed Ceiling Pickup Mic Array ×2
+    const buildCeilingMic = (x, z) => {
+      const mg = new THREE.Group();
+      mg.position.set(x, 1.36, z);
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 10), mat(THREE, 0x94a3b8));
+      rod.position.y = 0.08;
+      mg.add(rod);
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.032, 24), mat(THREE, 0x0f172a));
+      mg.add(disc);
+      const led = new THREE.Mesh(
+        new THREE.TorusGeometry(0.105, 0.014, 10, 28),
+        new THREE.MeshStandardMaterial({color: 0x2dd4bf, emissive: 0x14b8a6, emissiveIntensity: 1.3})
+      );
+      led.rotation.x = Math.PI / 2;
+      mg.add(led);
+      return mg;
+    };
+    trio.add(buildCeilingMic(-0.98, 0.12));
+    trio.add(buildCeilingMic(0.98, 0.12));
+    this.anchors.mic = mkAnchor(trio, -0.98, 1.36, 0.12);
+
+    // Desktop Rechargeable Wireless Mic Dock on podium right
+    const dockG = new THREE.Group();
+    dockG.position.set(0.38, 0.50, -1.14);
+    const dockBase = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.10), mat(THREE, 0x1e293b));
+    dockG.add(dockBase);
+    for (const dx of [-0.045, 0.045]) {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.018, 0.14, 12), mat(THREE, 0x475569));
+      stem.position.set(dx, 0.08, 0);
+      dockG.add(stem);
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.024, 12, 12),
+        new THREE.MeshStandardMaterial({color: 0xf2c14e, emissive: 0xd97706, emissiveIntensity: 0.7})
+      );
+      head.position.set(dx, 0.16, 0);
+      dockG.add(head);
     }
+    trio.add(dockG);
+    this.anchors.wireless = mkAnchor(trio, 0.38, 0.62, -1.14);
+    this.anchors.reuseAC = mkAnchor(room, 2.22, 1.18, 1.42);
+
     room.add(trio);
     this.trio = trio;
 
+    // ---------------- STEP 2 LAYER: 感知雷达 + 防干扰避让区 + 边缘网关（独享显示） ----------------
     const sens = new THREE.Group();
     const sunZone = new THREE.Mesh(
-      new THREE.BoxGeometry(0.45, 1.4, 3.45),
+      new THREE.BoxGeometry(0.45, 1.44, 3.48),
       new THREE.MeshBasicMaterial({color: 0xf59e0b, transparent: true, opacity: 0.22, depthWrite: false})
     );
-    sunZone.position.set(2.16, 0.7, 0);
+    sunZone.position.set(2.16, 0.72, 0);
     sens.add(sunZone);
-    for (const az of [-1.45, 1.45]) {
-      const ac = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.45), mat(THREE, 0xf87171));
-      ac.position.set(2.15, 1.15, az);
-      sens.add(ac);
+    this.anchors.sunZone = mkAnchor(sens, 2.16, 0.52, 0.1);
+
+    for (const az of [-1.42, 1.42]) {
       const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(0.7, 24, 16),
-        new THREE.MeshBasicMaterial({color: 0xef4444, transparent: true, opacity: 0.18, wireframe: true})
+        new THREE.SphereGeometry(0.72, 24, 16),
+        new THREE.MeshBasicMaterial({color: 0xef4444, transparent: true, opacity: 0.22, wireframe: true})
       );
-      dome.position.set(2.1, 0.9, az);
+      dome.position.set(2.10, 0.94, az);
       sens.add(dome);
     }
+    this.anchors.acDome = mkAnchor(sens, 2.0, 1.05, 1.42);
+
     this.cones = [];
-    for (const [rx, rz] of [[0, -1.2], [-0.95, 0.4], [0.95, 0.4], [0, 1.1]]) {
+    const radarPts = [[0, -1.15], [-0.95, 0.35], [0.95, 0.35], [0, 1.15]];
+    for (const [rx, rz] of radarPts) {
       const cone = new THREE.Mesh(
-        new THREE.ConeGeometry(0.46, 0.95, 24, 1, true),
-        new THREE.MeshBasicMaterial({color: 0xf2c14e, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false})
+        new THREE.ConeGeometry(0.46, 0.96, 24, 1, true),
+        new THREE.MeshBasicMaterial({color: 0xf2c14e, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false})
       );
       cone.position.set(rx, 0.92, rz);
       sens.add(cone);
-      const dot = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), new THREE.MeshStandardMaterial({color: 0xf2c14e, emissive: 0xd97706, emissiveIntensity: 0.8}));
-      dot.position.set(rx, 1.4, rz);
-      sens.add(dot);
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 20), mat(THREE, 0x1e293b));
+      disc.position.set(rx, 1.43, rz);
+      sens.add(disc);
+      const lens = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.055, 0.055, 0.035, 18),
+        new THREE.MeshStandardMaterial({color: 0xf2c14e, emissive: 0xd97706, emissiveIntensity: 1.0})
+      );
+      lens.position.set(rx, 1.42, rz);
+      sens.add(lens);
       this.cones.push(cone);
     }
-    const s4Mat = new THREE.MeshStandardMaterial({color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.9});
-    for (const sz of [-0.35, 0.45]) {
-      const s4 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.18), s4Mat);
-      s4.position.set(-2.36, 0.65, sz);
+    this.anchors.radar = mkAnchor(sens, 0, 1.43, -1.15);
+
+    const s4Mat = new THREE.MeshStandardMaterial({color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.95});
+    for (const sz of [-0.35, 0.55]) {
+      const s4 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.20, 0.18), s4Mat);
+      s4.position.set(-2.36, 0.68, sz);
       sens.add(s4);
     }
-    const rack = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.72, 0.42), mat(THREE, 0x3b82f6));
-    rack.position.set(-2.12, 0.36, -1.42);
-    sens.add(rack);
+    this.anchors.wallSens = mkAnchor(sens, -2.36, 0.68, 0.55);
+
+    // Detailed Front-Left Equipment Rack (Edge Gateway + PoE Switch)
+    const rackG = new THREE.Group();
+    rackG.position.set(-2.12, 0.38, -1.42);
+    const rackBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.76, 0.44), mat(THREE, 0x1e3a8a));
+    rackG.add(rackBox);
+    for (let li = 0; li < 3; li++) {
+      const led = new THREE.Mesh(
+        new THREE.BoxGeometry(0.28, 0.035, 0.02),
+        new THREE.MeshStandardMaterial({color: li === 0 ? 0x2dd4bf : 0x60a5fa, emissive: li === 0 ? 0x0d9488 : 0x2563eb, emissiveIntensity: 1.4})
+      );
+      led.position.set(0, 0.22 - li * 0.14, 0.225);
+      rackG.add(led);
+    }
+    sens.add(rackG);
+    this.anchors.rack = mkAnchor(sens, -2.12, 0.72, -1.42);
+
     room.add(sens);
     this.sens = sens;
 
-    const pod = new THREE.Group();
-    const desk = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.45, 0.46), mat(THREE, 0x475569));
-    desk.position.set(0, 0.225, -1.15);
-    pod.add(desk);
-    const panel = new THREE.Mesh(
-      new THREE.BoxGeometry(0.34, 0.06, 0.18),
-      new THREE.MeshStandardMaterial({color: 0xf87171, emissive: 0xdc2626, emissiveIntensity: 1.0})
+    // ---------------- STEP 3 LAYER: 讲台 4 键实体面板详图（聚焦特写） ----------------
+    const panelGroup = new THREE.Group();
+    panelGroup.position.set(-0.08, 0.505, -1.14);
+    panelGroup.rotation.x = 0.22; // tilted slightly toward viewer for clear legibility
+
+    // Brushed metallic 86-box faceplate
+    const plate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.72, 0.036, 0.24),
+      mat(THREE, 0x0f172a, {metalness: 0.45, roughness: 0.25})
     );
-    panel.position.set(-0.28, 0.48, -1.15);
-    pod.add(panel);
-    room.add(pod);
-    this.panel = panel;
+    panelGroup.add(plate);
+    const trim = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(0.73, 0.04, 0.25)),
+      new THREE.LineBasicMaterial({color: 0x94a3b8, transparent: true, opacity: 0.85})
+    );
+    panelGroup.add(trim);
+
+    const keySpecs = [
+      {id: 'k1', num: '01', title: '上课', sub: '开屏+开灯', col: TEAL, hex: 0x2dd4bf, x: -0.24},
+      {id: 'k2', num: '02', title: '板书', sub: '护眼防反光', col: BLUE, hex: 0x60a5fa, x: -0.08},
+      {id: 'k3', num: '03', title: '讨论', sub: '全亮+互动', col: GOLD, hex: 0xf2c14e, x: 0.08},
+      {id: 'k4', num: '04', title: '下课', sub: '长按3秒', col: CORAL, hex: 0xf87171, x: 0.24},
+    ];
+    this.keyMeshes = [];
+    keySpecs.forEach(ks => {
+      const tex = makeKeycapTexture(THREE, ks.num, ks.title, ks.sub, ks.col);
+      const sideMat = mat(THREE, 0x1e293b, {metalness: 0.2});
+      const topMat = new THREE.MeshBasicMaterial({map: tex});
+      const keyMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(0.138, 0.028, 0.168),
+        [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]
+      );
+      keyMesh.position.set(ks.x, 0.028, 0);
+      panelGroup.add(keyMesh);
+      this.keyMeshes.push(keyMesh);
+      this.anchors[ks.id] = mkAnchor(panelGroup, ks.x, 0.045, 0);
+    });
+    room.add(panelGroup);
+    this.panelGroup = panelGroup;
+
+    // Hardwire bypass conduit highlight (visible only on Step 3)
+    const bypass = new THREE.Group();
+    const wire = new THREE.Mesh(
+      new THREE.TubeGeometry(
+        new THREE.CatmullRomCurve3([
+          new THREE.Vector3(-0.08, 0.48, -1.14),
+          new THREE.Vector3(-0.52, 0.36, -1.14),
+          new THREE.Vector3(-0.62, 0.06, -1.14),
+          new THREE.Vector3(-0.92, 0.04, -1.14),
+        ]),
+        24, 0.016, 10, false
+      ),
+      new THREE.MeshStandardMaterial({color: 0xf87171, emissive: 0xef4444, emissiveIntensity: 1.2})
+    );
+    bypass.add(wire);
+    room.add(bypass);
+    this.bypass = bypass;
+
     this.room = room;
     g.add(room);
   },
   update(p, {clock}) {
-    const k2 = ease(ramp(p, 0.32, 0.48));
-    const k3 = ease(ramp(p, 0.66, 0.8));
-    this.sens.visible = k2 > 0.02;
-    this.sens.scale.setScalar(lerp(0.85, 1, k2));
-    this.cones.forEach((c, i) => {
-      c.material.opacity = k2 * (0.12 + 0.1 * Math.sin(clock * 2.5 + i));
+    const k2 = ease(ramp(p, 0.31, 0.38));
+    const k3 = ease(ramp(p, 0.65, 0.74));
+    // Strict layer isolation: Step 1 -> trio only; Step 2 -> sens only; Step 3 -> podium 4-key panel focus
+    this.trio.visible = p < 0.35;
+    this.sens.visible = p >= 0.31 && p < 0.69;
+    this.bypass.visible = p >= 0.65;
+    // Highlight AC units red only during Step 2 (avoidance zone), neutral slate otherwise
+    this.acUnits.forEach(ac => {
+      ac.material.color.setHex(this.sens.visible ? 0xf87171 : 0x475569);
     });
-    this.panel.material.emissiveIntensity = 0.4 + k3 * (1.2 + 0.5 * Math.sin(clock * 4));
-    this.room.rotation.y = Math.sin(clock * 0.2) * 0.08;
+    if (this.sens.visible) {
+      this.cones.forEach((c, i) => {
+        c.material.opacity = 0.13 + 0.09 * Math.sin(clock * 2.5 + i);
+      });
+    }
+    // Gentle active key highlight pulse on Step 3
+    if (k3 > 0.1) {
+      const activeIdx = Math.floor(clock * 0.9) % 4;
+      this.keyMeshes.forEach((km, i) => {
+        km.position.y = i === activeIdx ? 0.036 : 0.026;
+      });
+    }
+    // Stop gentle idle sway when zoomed closely onto the podium in Step 3
+    this.room.rotation.y = Math.sin(clock * 0.22) * 0.07 * (1 - k3);
+    this.room.updateMatrixWorld(true);
   },
-  cam: p => ({
-    az: lerp(0.45, -0.32, ease(ramp(p, 0.32, 0.75))),
-    el: lerp(0.58, 0.88, ease(ramp(p, 0.32, 0.75))),
-    d: lerp(7.6, 6.9, ease(ramp(p, 0.66, 0.9))),
-    shift: -0.17,
-  }),
+  cam: p => {
+    const k2 = ease(ramp(p, 0.31, 0.45));
+    const k3 = ease(ramp(p, 0.65, 0.80));
+    const az12 = lerp(0.42, -0.28, k2);
+    const el12 = lerp(0.48, 0.76, k2);
+    const d12 = lerp(7.3, 7.6, k2);
+    return {
+      az: lerp(az12, 0.08, k3),
+      el: lerp(el12, 0.86, k3),
+      d: lerp(d12, 1.48, k3),
+      target: [lerp(0, -0.08, k3), lerp(0.50, 0.50, k3), lerp(0, -1.14, k3)],
+      shift: -0.17,
+    };
+  },
   draw(d, p) {
     pageHeader(d, '02', {zh: '到底改了什么？60–80 座老教室只动三处', en: 'What Changes? Just 3 Focused Upgrades'},
-      {zh: '手机上拖动即可旋转 3D 教室模型，大屏同步跟着转', en: 'Drag on your phone to orbit the 3D classroom live'});
+      {zh: '手机上拖动即可旋转 3D 模型；三步分层展示，互不遮挡', en: 'Drag on phone to orbit 3D model; each step isolates its own layer'});
 
+    const v = new (this.room.position.constructor)();
+    const wp = a => { a.getWorldPosition(v); return v; };
+
+    // Step 1 leader-line callouts (teaching trio)
+    const a1 = 1 - ease(ramp(p, 0.30, 0.36));
+    if (a1 > 0.02) {
+      drawCallout(d, wp(this.anchors.screen), 430, 214, {zh: '86 寸防眩光 4K 大屏', en: '86" Anti-Glare 4K Display'}, BLUE, a1, 'left');
+      drawCallout(d, wp(this.anchors.mic), 108, 294, {zh: '吸顶拾音麦 ×2', en: 'Ceiling Mic Array ×2'}, TEAL, a1, 'left');
+      drawCallout(d, wp(this.anchors.camFront), 1200, 270, {zh: '学生跟踪摄像机（前置）', en: 'Front Student PTZ Cam'}, BLUE, a1, 'right');
+      drawCallout(d, wp(this.anchors.wireless), 108, 420, {zh: '桌面充电无线麦', en: 'Wireless Mic Dock'}, GOLD, a1, 'left');
+      drawCallout(d, wp(this.anchors.camRear), 108, 868, {zh: '教师跟踪摄像机（后置）', en: 'Rear Teacher PTZ Cam'}, BLUE, a1, 'left');
+      drawCallout(d, wp(this.anchors.reuseAC), 1200, 868, {zh: '旧空调 / 功放（利旧保留）', en: 'Existing AC & Amp (Kept)'}, DIM, a1, 'right');
+    }
+
+    // Step 2 leader-line callouts (sensors, gateway, avoidance zones)
+    const a2 = ease(ramp(p, 0.32, 0.40)) * (1 - ease(ramp(p, 0.64, 0.70)));
+    if (a2 > 0.02) {
+      drawCallout(d, wp(this.anchors.rack), 108, 250, {zh: '设备柜：边缘网关 + PoE', en: 'Rack: Edge Gateway + PoE'}, BLUE, a2, 'left');
+      drawCallout(d, wp(this.anchors.wallSens), 108, 490, {zh: '内墙四合一传感（1.5m 避干扰）', en: 'Wall 4-in-1 Sensor (1.5m)'}, TEAL, a2, 'left');
+      drawCallout(d, wp(this.anchors.radar), 510, 212, {zh: '吸顶毫米波雷达 ×4（只感人不拍脸）', en: 'Ceiling mmWave Radars ×4 (No Faces)'}, GOLD, a2, 'left');
+      drawCallout(d, wp(this.anchors.sunZone), 1210, 480, {zh: '窗边西晒禁装区', en: 'Sunlit Window Exclusion'}, GOLD, a2, 'right');
+      drawCallout(d, wp(this.anchors.acDome), 1210, 830, {zh: '空调出风口 1.5m 避让区', en: '1.5m AC Vent Exclusion'}, CORAL, a2, 'right');
+    }
+
+    // Step 3 leader-line callouts (zoomed podium 4-key physical panel)
+    const a3 = ease(ramp(p, 0.67, 0.77));
+    if (a3 > 0.02) {
+      drawCallout(d, wp(this.anchors.k1), 108, 258, {zh: '① 上课｜开屏 + 开灯 + 启录播', en: '① Class｜Screen + Lights + Rec'}, TEAL, a3, 'left');
+      drawCallout(d, wp(this.anchors.k2), 1210, 258, {zh: '② 板书护眼｜压暗前排灯防反光', en: '② Board｜Dim Front Row Glare'}, BLUE, a3, 'right');
+      drawCallout(d, wp(this.anchors.k3), 108, 822, {zh: '③ 讨论｜全亮照明 + 互动音频', en: '③ Discuss｜Full Light + Mics'}, GOLD, a3, 'left');
+      drawCallout(d, wp(this.anchors.k4), 1210, 822, {zh: '④ 一键下课｜长按 3 秒防误触', en: '④ End Class｜Hold 3s Safe Off'}, CORAL, a3, 'right');
+
+      rbox(d.g, 108, 910, 1102, 62, 12, 'rgba(248,113,113,0.14)', CORAL, 2, a3);
+      d.text({
+        zh: '照明硬线旁路直连配电箱：断网或网关死机时，这 4 个实体键照常开灯，绝不断课',
+        en: 'Hardwired lighting bypass: physical keys keep lights working even if network or gateway fails',
+      }, 659, 941, {s: 21, w: 700, c: INK, a: 'center', alpha: a3});
+    }
+
+    // Right-side step cards (fit cleanly inside 1920px width with generous margin)
     const cards = [
       {
         n: '01', col: BLUE, t: {zh: '换顺手“教学三大件”', en: 'Core Teaching Trio'},
-        b: {zh: '86 寸防眩光大屏 + 双机位录播\n无线/吸顶麦；还能用的旧空调功放全留着', en: '86" 4K display + dual-cam recording\nMics upgraded; working AC & amp kept'},
-        on: p < 0.36 ? 1 : 0.45,
+        b: {zh: '86 寸防眩光大屏 + 前后双机位录播\n无线/吸顶麦；旧空调功放全留着', en: '86" 4K display + dual-cam recording\nMics upgraded; working AC & amp kept'},
+        on: p < 0.35 ? 1 : 0.42,
       },
       {
         n: '02', col: TEAL, t: {zh: '按课表自动管灯和空调', en: 'Schedule-Driven Automation'},
-        b: {zh: '4 个吸顶雷达（只感人不拍脸）+ 内墙传感\n专门避开西晒窗和空调出风口 1.5m', en: '4 ceiling radars (no faces) + wall sensors\nClear of sunlit windows & 1.5m AC vents'},
-        on: p >= 0.33 && p < 0.68 ? 1 : p >= 0.68 ? 0.45 : 0.22,
+        b: {zh: '4 个吸顶雷达（只感人不拍脸）+ 内墙传感\n严格避开西晒窗和空调出风口 1.5m', en: '4 ceiling radars (no faces) + wall sensors\nClear of sunlit windows & 1.5m AC vents'},
+        on: p >= 0.32 && p < 0.68 ? 1 : p >= 0.68 ? 0.42 : 0.22,
       },
       {
-        n: '03', col: CORAL, t: {zh: '讲台留 4 个实体按键', en: '4-Key Physical Panel'},
-        b: {zh: '平时全自动，断网或死机直接按键开灯\n水电施工前签字定案所有点位', en: 'Auto daily; manual override anytime\nPoints signed off before wiring'},
-        on: p >= 0.66 ? 1 : 0.22,
+        n: '03', col: CORAL, t: {zh: '讲台 4 键实体面板', en: '4-Key Physical Panel'},
+        b: {zh: '上课 / 板书护眼 / 讨论 / 一键下课(3s)\n断网硬线照常开灯，水电前签字定案', en: 'Class / Board / Discuss / End (3s hold)\nHardwired bypass; signed off pre-wiring'},
+        on: p >= 0.65 ? 1 : 0.22,
       },
     ];
     cards.forEach((c, i) => {
       const y = 210 + i * 250;
-      rbox(d.g, 1300, y, 525, 220, 18, CARD, c.col, c.on > 0.8 ? 3 : 1.5, c.on);
-      d.text(c.n, 1335, y + 52, {s: 32, w: 800, c: c.col, alpha: c.on});
-      d.text(c.t, 1398, y + 52, {s: 30, w: 800, c: INK, alpha: c.on});
-      d.T(c.b).split('\n').forEach((ln, li) => d.text(ln, 1335, y + 120 + li * 42, {s: 23, w: 500, c: DIM, alpha: c.on}));
+      rbox(d.g, 1280, y, 544, 220, 18, CARD, c.col, c.on > 0.8 ? 3 : 1.5, c.on);
+      d.text(c.n, 1312, y + 52, {s: 32, w: 800, c: c.col, alpha: c.on});
+      d.text(c.t, 1372, y + 52, {s: 29, w: 800, c: INK, alpha: c.on});
+      d.T(c.b).split('\n').forEach((ln, li) => d.text(ln, 1312, y + 118 + li * 42, {s: 21, w: 500, c: DIM, alpha: c.on}));
     });
-
-    const legA = ease(ramp(p, 0.30, 0.48));
-    rbox(d.g, 96, 916, 1140, 62, 12, CARD, LINE, 1.5, legA);
-    d.text({zh: '3D 图例：  ■ 黄色 = 窗边西晒禁装区    ■ 红色 = 空调出风口 1.5m    ◆ 金色 = 吸顶毫米波雷达    ■ 绿色 = 内墙四合一传感',
-      en: '3D Legend:  ■ Amber = Sunlit zone   ■ Red = 1.5m AC dome   ◆ Gold = mmWave radar   ■ Green = Wall 4-in-1'},
-      128, 947, {s: 20, w: 600, c: INK, alpha: legA});
   },
 };
 
@@ -1123,9 +1431,153 @@ const s10TCO = {
   },
 };
 
-// ================================================================ 11. 单间三情景 & 1+N 复制曲线（双图完整页）
+// ================================================================ 11. 8.18 万硬件实价构成与政采出处（核查页）
+const s11BomEvidence = {
+  title: {zh: '11 8.18 万硬件实价与政采出处', en: '11 ¥81.8k BOM & Sources'},
+  steps: [
+    {
+      zh: '这一页是 8.18 万硬件实价的逐项构成、2026 政采与官网出处链接，以及 5 张留底询价截图（可点击放大），供评委核查。',
+      en: 'Itemized breakdown of the ¥81.8k hardware BOM with 2026 public procurement links and 5 archived price screenshots (click to enlarge).',
+    },
+  ],
+  draw(d) {
+    pageHeader(d, '11', {zh: '8.18 万硬件实价构成与 2026 政采/官网出处', en: '¥81.8k Hardware BOM & 2026 Procurement Sources'},
+      {zh: '必选实询合计 81,774.48 元（+225.52 元备件余量 = 8.20 万控制线）· 链接与右侧截图均可点击查看', en: 'Verified total ¥81,774.48 (+¥225.52 spares = ¥82k line) · Links and screenshots are clickable'});
+  },
+  html() {
+    return `
+    <div class="ev-grid">
+      <div class="ev-card">
+        <h3><span>必选硬件逐项核价清单（15 项）</span><span class="ev-badge">95% 政采/官网实价</span></h3>
+        <table class="ev-tbl">
+          <thead>
+            <tr><th>设备与型号</th><th class="num">数量×单价</th><th class="num">小计(元)</th><th>核价口径与公开出处</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>86寸大屏 · 鸿合 HD-86HS</td><td class="num">1×15,800</td><td class="num">15,800</td><td><span class="ev-tag gov">政采</span><a href="https://hljcg.hlj.gov.cn/mall-view/product/detail?aType=10&pType=1&skuId=10180187" target="_blank" rel="noopener">黑龙江政采电子卖场 (S1)</a></td></tr>
+            <tr><td>录播主机 · 奥威亚 AE-A7H Pro</td><td class="num">1×23,400</td><td class="num">23,400</td><td><span class="ev-tag gov">中标</span><a href="https://ggzy.xinjiang.gov.cn/xinjiangggzy_new/jyxx/001004/001004005/20261119/11010000389228181.html" target="_blank" rel="noopener">巴音郭楞职院 2026-11 公告 (S2)</a></td></tr>
+            <tr><td>4K跟踪摄像机 · 奥威亚 AX-C22DUHA</td><td class="num">2×6,980</td><td class="num">13,960</td><td><span class="ev-tag gov">中标</span>同上中标公告 (S2)</td></tr>
+            <tr><td>录播流媒体软件 · 奥威亚 V2.0</td><td class="num">1×18,600</td><td class="num">18,600</td><td><span class="ev-tag gov">中标</span>同上中标公告 (S2)</td></tr>
+            <tr><td>一拖二无线麦 · 得胜 G5</td><td class="num">1×1,800</td><td class="num">1,800</td><td><span class="ev-tag gov">政采</span><a href="http://www.ccgp-heilongj.gov.cn/mall-view/product/detail?aType=120&pType=1&skuId=2377684" target="_blank" rel="noopener">黑龙江政采电子卖场 (S3)</a></td></tr>
+            <tr><td>吸顶拾音麦 · 锐捷 RG-MIC60</td><td class="num">2×540</td><td class="num">1,080</td><td><span class="ev-tag off">官网</span><a href="https://mall.ruijie.com.cn/h5/product/1867410497229099009" target="_blank" rel="noopener">锐捷官方商城 (S4)</a></td></tr>
+            <tr><td>四合一传感器 · 建大仁科 N01-2</td><td class="num">1×564</td><td class="num">564</td><td><span class="ev-tag off">公开</span><a href="https://www.jdzj.com/jiage/5_10422055.html" target="_blank" rel="noopener">机电之家报价页 (S6)</a></td></tr>
+            <tr><td>电能表/空调/继电器/网关/PoE (5项)</td><td class="num">多件合集</td><td class="num">2,472.48</td><td><span class="ev-tag off">官网</span><a href="https://shop.usr.cn/nbiot2g4g/edge-Gateway" target="_blank" rel="noopener">有人(538)</a> · <a href="https://www.waveshare.net/left_column/IoT.htm" target="_blank" rel="noopener">微雪(250.48)</a> · <a href="https://m.11467.com/product/d24554381.htm" target="_blank" rel="noopener">安科瑞(315×3)</a> · <a href="https://wiki.m.smzdm.com/p/yeg15dj/" target="_blank" rel="noopener">海康(501)</a> · <a href="https://b2b.baidu.com/slist/761c7c3e1f0e0d150d6a7620" target="_blank" rel="noopener">精讯(119×2)</a></td></tr>
+            <tr><td>毫米波雷达 / 4键面板 / 利旧辅材</td><td class="num">798+300+3000</td><td class="num">4,098</td><td><span class="ev-tag est">暂估</span><a href="https://www.tp-link.com.cn/product_4035.html" target="_blank" rel="noopener">TP-LINK 雷达(S5)</a> · <a href="https://www.kensence.com/product/showproduct.php?id=242" target="_blank" rel="noopener">KENSENCE(S11)</a> · 线下辅材(占 5%)</td></tr>
+            <tr class="tot"><td>必选硬件实询合计（不含 1,800 可选班牌）</td><td class="num">+225.52 备件</td><td class="num">81,774.48</td><td>约 8.18 万 → 精确闭合 8.20 万硬件控制线</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ev-card">
+        <h3><span>核心大件留底截图</span><span class="ev-badge warn">点击放大</span></h3>
+        <div class="ev-shots">
+          <button type="button" class="ev-thumb wide" data-src="./evidence/02-recording-ava.png" data-cap="截图 02｜巴音郭楞职院 2026-11 中标公告：奥威亚录播主机 23,400 / 摄像机 6,980 / 软件 18,600">
+            <img src="./evidence/02-recording-ava.png" alt="奥威亚录播中标公告">
+            <span>02 奥威亚录播整套 5.60 万（2026-11 中标公告）</span>
+          </button>
+          <button type="button" class="ev-thumb" data-src="./evidence/01-screen-hitevision.png" data-cap="截图 01｜黑龙江政采电子卖场：鸿合 HD-86HS 86寸大屏在售价 15,800 元">
+            <img src="./evidence/01-screen-hitevision.png" alt="鸿合大屏政采价">
+            <span>01 鸿合大屏 15,800 元</span>
+          </button>
+          <button type="button" class="ev-thumb" data-src="./evidence/03-mic-takstar.png" data-cap="截图 03｜黑龙江政采电子卖场：得胜 G5 一拖二无线麦 1,800 元">
+            <img src="./evidence/03-mic-takstar.png" alt="得胜无线麦政采价">
+            <span>03 得胜无线麦 1,800 元</span>
+          </button>
+          <button type="button" class="ev-thumb" data-src="./evidence/04-sensor-rs.png" data-cap="截图 04｜机电之家公开报价：建大仁科四合一传感器 564 元">
+            <img src="./evidence/04-sensor-rs.png" alt="建大仁科传感器">
+            <span>04 建大仁科传感 564 元</span>
+          </button>
+          <button type="button" class="ev-thumb" data-src="./evidence/05-gateway-usr.png" data-cap="截图 05｜有人物联网官方商城：USR-M100 边缘网关 538 元">
+            <img src="./evidence/05-gateway-usr.png" alt="有人边缘网关">
+            <span>05 有人边缘网关 538 元</span>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  },
+};
+
+// ================================================================ 12. 方案 B（40 万）拆解与公开案例参照（核查页）
+const s12SchemeBEvidence = {
+  title: {zh: '12 方案 B（40 万）拆解与公开案例', en: '12 Scheme B (¥400k) & Cases'},
+  steps: [
+    {
+      zh: '这一页拆解方案 B 40 万（5 年 TCO）的测算构成，并列出 4 项高校与中学公开中标及报道案例作为市场价格区间参照。',
+      en: 'Breakdown of Scheme B (¥400k 5-year TCO model) alongside 4 public university/school procurement benchmarks.',
+    },
+  ],
+  draw(d) {
+    pageHeader(d, '12', {zh: '方案 B（厂商一体机 40 万）拆解与公开案例参照', en: 'Scheme B (¥400k 5-Yr TCO) Breakdown & Public Cases'},
+      {zh: '40 万 = 建设期 28 万 + 5 年厂商续费与原厂备件 12 万（立项测算模型，对标高校平台型 20–60 万公开区间）', en: '¥400k = ¥280k CAPEX + ¥120k 5-yr vendor renewals (modeled against ¥200k–600k public benchmarks)'});
+  },
+  html() {
+    return `
+    <div class="ev-grid-2">
+      <div class="ev-card">
+        <h3><span>40.00 万（5 年 TCO）立项测算构成</span><span class="ev-badge coral">非单一中标价</span></h3>
+        <div class="ev-b-row"><span>① 厂商一体化硬件设备采购</span><b>14.50 万</b></div>
+        <div class="ev-b-row"><span>② 综合施工与原厂布线调试</span><b>4.50 万</b></div>
+        <div class="ev-b-row"><span>③ 厂商平台授权与专用存储</span><b>5.50 万</b></div>
+        <div class="ev-b-row"><span>④ 培训实施 + 10% 储备金（0.95 + 2.55）</span><b>3.50 万</b></div>
+        <div class="ev-b-row sub"><span>建设期小计（CAPEX）</span><b>28.00 万</b></div>
+        <div class="ev-b-row"><span>⑤ 5 年厂商年度软件续费 + 原厂备件（2.40 万/年 × 5）</span><b>12.00 万</b></div>
+        <div class="ev-b-row tot"><span>方案 B 5 年同口径 TCO 合计</span><b>40.00 万</b></div>
+        <div class="ev-note">
+          <b>口径坦诚说明：</b>28 万建设期对标高校带独立平台的中高端一体化方案，12 万为 5 年续费测算假设。即便仅按普通高校 <b>20 万/间</b>基础整包计算、不计续费，也已超出本项目 <b>16 万预算上限</b>。
+        </div>
+      </div>
+      <div class="ev-card">
+        <h3><span>公开市场参照案例（S15–S18）</span><span class="ev-badge warn">区间 9–60 万/间</span></h3>
+        <div class="ev-case">
+          <div class="ev-case-top">
+            <span class="ev-case-name">上海理工大学智慧教室（CERNET 报道 · 2021）</span>
+            <span class="ev-case-price">常规 20 万 · 多屏 40–60 万/间</span>
+          </div>
+          <div class="ev-case-meta">
+            <span>厂商一体化整包，含平台与集成服务（对标高校平台型区间）</span>
+            <a class="ev-link" href="https://www.cernet.edu.cn/xxh/zyyyy/zhxy/202108/t20210831_2148771.shtml" target="_blank" rel="noopener">查看原文 ↗</a>
+          </div>
+        </div>
+        <div class="ev-case">
+          <div class="ev-case-top">
+            <span class="ev-case-name">苏州市职业大学·未来学习空间（2026 中标）</span>
+            <span class="ev-case-price">总价 263.805 万</span>
+          </div>
+          <div class="ev-case-meta">
+            <span>平台型智慧教室，含资源平台及 9 台录播主机（1.9 万/台）</span>
+            <a class="ev-link" href="https://wap.qianlima.com/zb/detail/20261204_654220513.html" target="_blank" rel="noopener">查看公告 ↗</a>
+          </div>
+        </div>
+        <div class="ev-case">
+          <div class="ev-case-top">
+            <span class="ev-case-name">武汉科技大学智慧教室项目（2026 中标）</span>
+            <span class="ev-case-price">12.05 万/间（10 间 120.54 万）</span>
+          </div>
+          <div class="ev-case-meta">
+            <span>含录播与基础平台，不含复杂多屏互动与长期年费</span>
+            <a class="ev-link" href="https://xxgk.wust.edu.cn/info/2101/71912.htm" target="_blank" rel="noopener">查看公告 ↗</a>
+          </div>
+        </div>
+        <div class="ev-case">
+          <div class="ev-case-top">
+            <span class="ev-case-name">乌鲁木齐第 149 中学智慧教室（2026 中标）</span>
+            <span class="ev-case-price">9.16 万/间（15 间 137.44 万）</span>
+          </div>
+          <div class="ev-case-meta">
+            <span>中小学基础集成档位，作为公开市场下限参照</span>
+            <a class="ev-link" href="https://m.toutiao.com/article/7685344494485275146/" target="_blank" rel="noopener">查看汇总 ↗</a>
+          </div>
+        </div>
+        <div class="ev-note">
+          <b>结论：</b>基础型 9–20 万/间，多屏与平台型 20–60 万/间。本方案 A 用 <b>15.95 万 CAPEX / 18.70 万 5 年 TCO</b>，靠利旧复用与免年费守住性价比。
+        </div>
+      </div>
+    </div>`;
+  },
+};
+
+// ================================================================ 13. 单间三情景 & 1+N 复制曲线（双图完整页）
 const s11Scaling = {
-  title: {zh: '11 单间三情景与 1+N 复制曲线', en: '11 Scenarios & 1+N Scaling'},
+  title: {zh: '13 单间三情景与 1+N 复制曲线', en: '13 Scenarios & 1+N Scaling'},
   steps: [
     {
       zh: '这一页实话实说：看左图单间三情景（折现率 5%），哪怕在乐观情景下，只做 1 间教室五年净现值也是负的——基准是负 2.36 万、回收期 10.7 年，因为 2.45 万一次性中台对接研发费全压在了这一间头上。',
@@ -1138,7 +1590,7 @@ const s11Scaling = {
   ],
   draw(d, p) {
     const g = d.g;
-    pageHeader(d, '11', {zh: '单间靠省电确实亏，复制到 9 间打平、20 间稳赚', en: '1 Room Loses Money; Break-Even at 9, Profit at 20'},
+    pageHeader(d, '13', {zh: '单间靠省电确实亏，复制到 9 间打平、20 间稳赚', en: '1 Room Loses Money; Break-Even at 9, Profit at 20'},
       {zh: '折现率 i = 5% · 2.45 万一次性中台研发费随间数 N 摊薄 · 附预算砍 30% 预案', en: 'Discount rate i = 5% · ¥24.5k R&D amortized over N rooms · 30% cut plan'});
 
     const kBar = ease(ramp(p, 0.02, 0.36));
@@ -1278,9 +1730,9 @@ const s11Scaling = {
   },
 };
 
-// ================================================================ 12. 课程与嘉宾启发：四条核心工程细节（独立页）
+// ================================================================ 14. 课程与嘉宾启发：四条核心工程细节（独立页）
 const s12Insights = {
-  title: {zh: '12 嘉宾启发与四条工程细节', en: '12 Guest Insights & 4 Pillars'},
+  title: {zh: '14 嘉宾启发与四条工程细节', en: '14 Guest Insights & 4 Pillars'},
   steps: [
     {
       zh: '回头看整个方案，核心在四条结合课程与嘉宾案例的工程细节：第一，借胡敏雁老师“秤信宝”和柳玉甜老师刷卡痛点，做课表自动加讲台 4 键防呆；第二，借柳玉甜老师“丁谓修宫”和胡敏雁老师农批利旧思路，旧设备全复用、规则存在教室本地网关、数据留在校内。',
@@ -1293,7 +1745,7 @@ const s12Insights = {
   ],
   draw(d, p) {
     const g = d.g;
-    pageHeader(d, '12', {zh: '课程与嘉宾启发：四条核心工程细节沉淀全校“1+N”标准包', en: 'Course & Guest Insights: 4 Pillars for Campus Replication'},
+    pageHeader(d, '14', {zh: '课程与嘉宾启发：四条核心工程细节沉淀全校“1+N”标准包', en: 'Course & Guest Insights: 4 Pillars for Campus Replication'},
       {zh: '把课堂案例变成工程规则：省心、利旧、自报修、能直接照抄', en: 'Turning class lessons into concrete engineering deliverables'});
 
     const cards = [
@@ -1345,9 +1797,9 @@ const s12Insights = {
   },
 };
 
-// ================================================================ 13. 1→20 矩阵展开与一句话收尾
+// ================================================================ 15. 1→20 矩阵展开与一句话收尾
 const s13Closing3D = {
-  title: {zh: '13 一句话收尾（1→20 展开）', en: '13 Closing & 1→20 Matrix'},
+  title: {zh: '15 一句话收尾（1→20 展开）', en: '15 Closing & 1→20 Matrix'},
   steps: [
     {
       zh: '看左边的 1 间样板间展开成全校 20 间标准教室：金色是首间示范间，蓝色是 2 到 9 间摊薄研发费，绿色是 10 到 20 间稳健盈利复制。',
@@ -1394,7 +1846,7 @@ const s13Closing3D = {
   draw(d, p) {
     const a1 = ease(ramp(p, 0.02, 0.25));
     const a2 = ease(ramp(p, 0.45, 0.72));
-    pageHeader(d, '13', {zh: '一句话总结：从 1 间示范间复制到全校 20 间', en: 'Closing: From 1 Pilot to 20 Campus Classrooms'},
+    pageHeader(d, '15', {zh: '一句话总结：从 1 间示范间复制到全校 20 间', en: 'Closing: From 1 Pilot to 20 Campus Classrooms'},
       {zh: '金色 = 首间样板 · 蓝色 = N=2–9 摊薄研发打平 · 绿色 = N=10–20 稳健盈利', en: 'Gold = Pilot · Blue = Break-even ramp (2–9) · Teal = Profitable scale (10–20)'});
 
     rbox(d.g, 920, 214, 904, 240, 20, 'rgba(242,193,78,0.12)', GOLD, 3, a1);
@@ -1433,6 +1885,8 @@ export const scenes = [
   s08Gantt,
   s09Quality,
   s10TCO,
+  s11BomEvidence,
+  s12SchemeBEvidence,
   s11Scaling,
   s12Insights,
   s13Closing3D,
@@ -1443,7 +1897,7 @@ export const i18n = {
   h1: {zh: '老教室智慧改造方案（1+N 样板间）', en: 'Smart Classroom Retrofit (1+N Pilot)'},
   sub: {
     zh: '15.95 万预算、暑假 45 天交工、100% 不断课。13 页与 PPT 逐页对应，手机往下滑就是提词器和遥控器，大屏 3D 模型和图表实时跟着动。',
-    en: '¥159.5k budget, 45 summer days, 100% uptime. 13 scenes aligned 1-to-1 with the PPT; scroll on your phone to drive the 3D & 2D stage live.',
+    en: '¥159.5k budget, 45 summer days, 100% uptime. 15 scenes (13 aligned with PPT + 2 verifiable pricing/case pages); scroll on your phone to drive the 3D & 2D stage live.',
   },
   howto: {
     zh: '<div><kbd>滚动</kbd> 边念讲稿边推进动画，往回滑倒放</div><div><kbd>拖动</kbd> 旋转 3D 教室和五层架构，双指缩放</div><div><kbd>放映</kbd> 点右上角生成手机控制链接和大屏放映链接</div><div><kbd>没网备用</kbd> 现场没网直接切回本地 PPT 汇报</div>',
