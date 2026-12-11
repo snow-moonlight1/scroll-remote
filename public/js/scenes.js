@@ -55,11 +55,11 @@ const s01Cover = {
   title: {zh: '01 封面与开场', en: '01 Overview'},
   steps: [
     {
-      zh: '各位老师上午好。今天我们汇报的，是一间老教室的改造方案：预算 15.95 万，守住 16 万上限；暑假 45 天干完；先建好 1 间样板间，再复制到全校。',
+      zh: '老师好，我们组汇报的题目是老教室智慧化增量改造方案。项目目标是在 16 万预算上限内，以 15.95 万完成一间样板教室改造，工期安排在暑期 45 天，后续可按标准逐步推广。',
       en: 'Good morning. We are upgrading one old classroom within ¥159.5k (¥160k cap) in 45 summer days, building a template the whole campus can copy.',
     },
     {
-      zh: '课上柳玉甜老师讲过一个反例：有学校花 120 万建智慧校园、装了三百多个传感器，结果半年就彻底闲置了——不是东西买差了，是没人管、老师不敢用、坏了只能等原厂。下面只讲清楚三件事：改了什么、怎么防烂尾、这笔账划不划算。',
+      zh: '背景方面，参考课上提到的部分智慧校园投入较高、但上线半年就闲置的情况，问题主要出在维护没人负责、操作复杂以及依赖原厂。下面主要从改造内容、项目管理和经济测算三个部分进行介绍。',
       en: 'We address the ¥1.2M smart-campus case abandoned in 6 months—caused by no owner, teacher friction, and vendor lock-in. We cover three things: what changes, how we prevent failure, and whether the math works.',
     },
   ],
@@ -227,15 +227,15 @@ const s02Classroom3D = {
   title: {zh: '02 到底改了什么：3D 教室点位', en: '02 3D Classroom Layout'},
   steps: [
     {
-      zh: '看这间 60 到 80 座老教室的 3D 模型（手机上能直接拖动旋转）：第一处，换顺手“教学三大件”——反光投影换成 86 寸防眩光 4K 大屏，装前后双机位跟踪录播，配充电座无线麦和吸顶拾音麦；还能用的旧空调、功放和光纤全留着省钱。',
+      zh: '第一部分是改造内容。针对 60 到 80 座的老教室，主要改动有三处。首先是教学设备更新，把原有投影换成 86 寸防眩光 4K 大屏，配套双机位跟踪录播、无线麦和吸顶拾音麦。原有的空调、功放和光纤如能正常使用则继续保留。',
       en: 'Drag the 3D classroom to orbit. First, upgrade the teaching trio: 86" anti-glare 4K display, dual-camera tracking, and wireless + ceiling mics, while keeping working AC, amp, and fiber.',
     },
     {
-      zh: '第二处，让灯和空调按课表自己开关：天花板装 4 个毫米波雷达，只感人、不拍脸；走廊内墙 1.5 米高装 2 个四合一传感器，专门避开右边黄色西晒区和红色空调出风口 1.5 米范围，防止测不准。全连到左上角设备柜里的边缘网关。',
+      zh: '其次是环境感知与自动控制。天花板布置毫米波雷达，只检测是否有人，不采集人脸图像。走廊内墙安装四合一环境传感器，位置避开窗边西晒区和空调出风口 1.5 米范围，减少测量误差。线路统一接入前左角设备柜里的边缘网关。',
       en: 'Second, schedule-driven lighting and AC: 4 ceiling mmWave radars (no faces) + 2 wall sensors placed clear of the sunlit window zone and 1.5m AC airflow domes, wired to the front-left edge gateway.',
     },
     {
-      zh: '第三处，聚焦讲台：嵌一块 4 键物理面板——①上课、②板书护眼、③讨论、④一键下课（长按 3 秒防误触）。平时全自动，断网或网关死机时硬线直连配电箱照常开灯。所有点位在水电施工前签字定案。',
+      zh: '最后是在讲台安装一块四键物理面板，对应上课、板书护眼、讨论和一键下课四个按键，其中下课键需长按 3 秒。所有设备的具体点位会在水电施工前确认定稿。',
       en: 'Third, zooming into the podium: a 4-key physical panel (Class / Board / Discuss / End Class 3s hold) with hardwired lighting bypass for 100% uptime even offline.',
     },
   ],
@@ -641,11 +641,11 @@ const s03Scope = {
   title: {zh: '03 把范围卡死：做什么 vs 不做什么', en: '03 Clear Scope'},
   steps: [
     {
-      zh: '要同时守住 16 万和 45 天，秘诀就一条：不贪多。左边是还能用就不换的旧设备和本期必须装的东西；门口 10 寸电子班牌只是可选项，钱紧第一个砍掉它。',
+      zh: '这一页是项目范围划分。除了利旧设备和本期必装的基础教学、感知与控制设备外，门口的 10 寸电子班牌列为可选项，如果预算偏紧优先取消。',
       en: 'Staying within ¥160k and 45 days means staying disciplined: reuse healthy gear, install the essentials, and keep the 10" door sign optional.',
     },
     {
-      zh: '重点看右边红框，四样东西坚决不碰：刷卡门禁控锁、人脸考勤和抬头率监控、复杂 AI 预测大屏、单独开发学生 App。把容易超支、拖工期、惹隐私争议的东西挡在门外，三条硬线才能同时守住。',
+      zh: '同时明确本期不包含的四类功能，分别是刷卡门禁控锁、人脸考勤与抬头率监控、复杂 AI 预测大屏以及独立学生 App，主要是为了控制预算、工期和隐私风险。',
       en: 'Four strict exclusions—door locks, face/attention tracking, flashy AI dashboards, and standalone student apps—keep budget, timeline, and privacy safe.',
     },
   ],
@@ -698,15 +698,15 @@ const s04Fallback = {
   title: {zh: '04 用电安全与断网兜底', en: '04 Electrical Safety & Fallback'},
   steps: [
     {
-      zh: '老师上台最怕设备抽风耽误上课。用电先守四条规矩：电表只读电量，绝不拿它去断空调；旧空调走专门的控制口保护压缩机；大屏、功放和录播走软开关机，严禁拉闸硬断电；照明分三路走额定功率继电器。',
+      zh: '接下来是用电安全设计。电能表只负责计量，不直接控制空调通断；原有空调通过专用控制模块接入，避免损伤压缩机；大屏、功放和录播采用软开关机，不直接拉闸断电；照明分三回路通过额定功率继电器控制。',
       en: 'Four electrical safety rules: meters read-only, AC uses dedicated RS485/IR port, display/audio/recording soft-switch only, lighting uses rated relays.',
     },
     {
-      zh: '平时按课表自动开，不需要老师每节课打卡确认。讲台只留四个大按键：上课、板书护眼、讨论和一键下课，下课键要长按 3 秒防误碰。',
+      zh: '日常运行以课表自动触发为主，不需要老师每节课手动确认。讲台保留上课、板书护眼、讨论和一键下课四个实体按键，下课键长按 3 秒防止误触。',
       en: 'Schedule automation runs by default; the podium keeps 4 big tactile keys (Class, Board, Discuss, End-Class with 3s hold) for effortless manual override.',
     },
     {
-      zh: '最关键的是断网甚至网关死机：看右图，哪怕网线拔掉、网关彻底死机，讲台 4 个键还能通过硬线直接开灯，大屏和录播拿遥控器或机身按键照样开。拔网线实测 2 秒内接管，传统教室 100% 能用。',
+      zh: '在断网或边缘网关故障的情况下，讲台物理按键可通过硬线直接控制照明，大屏和录播可使用遥控器或机身按键操作，测试接管时间在 2 秒以内，基本教学功能不受影响。',
       en: 'Even if the network drops or the gateway dies, the 4-key panel drives lighting via hardwired bypass and A/V runs locally—tested ≤ 2s takeover, 100% usable.',
     },
   ],
@@ -788,15 +788,15 @@ const s05Arch3D = {
   title: {zh: '05 五层开放架构（3D）', en: '05 5-Layer Architecture (3D)'},
   steps: [
     {
-      zh: '第五页看左边的 3D 五层架构，从下往上过一遍：最底层 L1 设备层管干活和采集——雷达和环境传感只采集，电表只读不控，空调和大屏各走安全控制口。',
+      zh: '这一页是系统的五层架构。最底层 L1 是设备层，包括雷达、环境传感器、电表、空调和大屏等终端，负责数据采集和基础执行。',
       en: 'Layer 1 (Devices): radars and sensors read only; meters never cut power; AC and displays use safe control ports.',
     },
     {
-      zh: '往上 L2 物理通信层把强弱电分开：大屏空调照明走独立强电，PoE 只给摄像机和网关供电，4G 只在断网时当备用；L3 网络层全用开放协议（Modbus RTU、ONVIF/RTSP、MQTT/HTTPS），划进独立物联网 VLAN。',
+      zh: 'L2 是物理通信层，强弱电分开布线，PoE 用于摄像机和网关供电，4G 仅作断网备用。L3 是网络层，采用 Modbus RTU、ONVIF/RTSP 和 MQTT/HTTPS 等开放协议，并划入独立的物联网 VLAN。',
       en: 'Layer 2 (Physical): separate high/low voltage, PoE for cameras/gateway, 4G failover only. Layer 3 (Network): open Modbus/ONVIF/MQTT on isolated IoT VLAN.',
     },
     {
-      zh: 'L4 数据层把控制规则直接存在教室本地的边缘网关里，断网也能靠 SQLite 缓存一周数据，业务数据留在学校自己的平台，绝不出校；顶层 L5 交互层靠讲台 4 键兜底，故障码 40 秒推给电教老师。五层各自独立，坏了哪家换哪家，十年不被厂商绑死。',
+      zh: 'L4 是数据层，控制规则保存在本地边缘网关，断网时通过 SQLite 缓存约一周数据，业务数据留在校内现有平台。L5 是交互层，前端为讲台物理面板，设备异常码约 40 秒内推送给电教人员。各层采用通用接口，方便后续单独更换设备。',
       en: 'Layer 4 (Data): rules run locally on the edge gateway with 7-day SQLite cache; data stays on campus. Layer 5 (Interaction): 4-key podium + 40s fault alert to staff.',
     },
   ],
@@ -876,11 +876,11 @@ const s06Degrade = {
   title: {zh: '06 学校不给接口也能交工', en: '06 API Fallback Paths'},
   steps: [
     {
-      zh: '做高校项目最怕信息中心或教务处不批接口，所以我们提前铺好了退路：本地上课、照明、扩声、大屏和手动录播这五项基本功能，不用等任何外部审批就能装完验收。',
+      zh: '这一页是接口对接和降级方案。考虑到校内外部系统接口审批可能存在不确定性，项目把本地上课、照明、扩声、大屏和手动录播作为基础交付范围，不依赖外部接口审批即可完成验收。',
       en: 'Five core classroom functions—teaching, lighting, audio, 86" display, and manual recording—work right out of the box with no external approvals.',
     },
     {
-      zh: '开工第 15 天如果还没拿到授权，直接切三路备用方案：教务课表改每周导入 CSV 表格加讲台按键；录播先存主机本地硬盘、晚上批量上传；能耗先存网关本地，4G 只往外报设备故障码、不带人名。临时调课、课后滞留等七类日常异常也全有应对。',
+      zh: '如果开工第 15 天仍未拿到接口授权，则转入备用方案：课表改为每周导入 CSV 文件配合讲台按键，录播内容暂存本地硬盘后夜间上传，能耗数据暂存网关本地，4G 通道仅上报不含个人信息的故障码。报告中也对临时调课、课后滞留等七类常见异常做了处理约定。',
       en: 'If API approvals stall by Day 15, three clean backups take over (CSV timetable, local recording upload, SQLite cache + fault-code-only 4G) without delaying Day 45.',
     },
   ],
@@ -925,11 +925,11 @@ const s07Stakeholders = {
   title: {zh: '07 先签字再动工：干系人确认', en: '07 Stakeholder Sign-Off'},
   steps: [
     {
-      zh: '建法讲清了，再聊怎么管才不扯皮。屠丽宏老师讲过，沟通经常占到项目执行的六到八成。我们用沈迪科老师的甲方四类角色，立项前 4 天就把四方诉求签成书面确认：师生要省心不断课，有一票否决权的校信息中心要数据不出校、开放协议。',
+      zh: '第二部分是项目管理。先看干系人确认，参考课程中的沟通管理与甲方角色划分，在立项前 4 天完成四方需求的书面确认。其中师生主要关注操作简单和正常上课，校信息中心主要关注数据不出校和开放协议。',
       en: 'Communication takes 60%–80% of execution. In Days 0–4 we sign off requirements across 4 roles: faculty/students (effortless uptime) and IT Center (veto holder on campus data & open protocols).',
     },
     {
-      zh: '决策者教务处和资产处盯紧 15.95 万预算、45 天工期和 5 年总账；电教老师作为“内部教练”施工前一起定好点位，上线后 40 秒主动报修，每年还能减负 120 小时巡检。谁签字谁认账，需求就此锁死。',
+      zh: '教务处和资产处主要关注 15.95 万预算、45 天工期和五年总成本；电教人员提前参与点位确认，上线后通过自动告警和报修流程，预计每年可减少约 120 小时人工巡检。',
       en: 'Academic/Asset Office signs off budget, 45-day schedule, and 5-yr cost; A/V staff co-design points upfront and save 120h/yr in manual inspections.',
     },
   ],
@@ -963,11 +963,11 @@ const s08Gantt = {
   title: {zh: '08 暑期 45 天甘特图与 6 人分工', en: '08 45-Day CPM Gantt & Team'},
   steps: [
     {
-      zh: '看第八页甘特图，暑期一共 45 天，一天耽误不起。红色条是零时差关键路径，最卡脖子的是中间 T5 这 14 天商用设备供货——拖一天开学就延期，所以我们第 10 天提前锁单，并在合同写好替代型号。',
+      zh: '进度方面，总工期安排为暑期 45 天。关键路径上耗时较长的是 T5 阶段的商用设备供货，共 14 天，因此计划在第 10 天提前下单，并在合同中约定替代型号，以降低延期影响。',
       en: 'Red bars are the zero-slack critical path, dominated by T5 (14-day hardware delivery). We lock orders on Day 10 with contract substitute models.',
     },
     {
-      zh: '两条蓝色并行线都留足了缓冲：T6 隐蔽施工 8 天留了 8 天时差，T7 软件对接 10 天留了 11 天时差，第 15 天拿不到接口直接切备用方案，完全不拖总工期。右下角 6 人团队各管一摊，职责不重叠。',
+      zh: '其他并行任务留有一定缓冲，其中 T6 隐蔽施工 8 天，总时差 8 天；T7 软件对接 10 天，总时差 11 天，如第 15 天未获接口授权即切换备用方案。项目组共 6 人，分别负责项目统筹、技术架构、经济测算、风险质量、接口测试和文档汇报。',
       en: 'Parallel tracks T6 (8d buffer) and T7 (11d buffer) protect Day 45, with Day-15 fallback on T7. Six team roles have zero overlap.',
     },
   ],
@@ -1085,11 +1085,11 @@ const s09Quality = {
   title: {zh: '09 5M1E 鱼骨图与两道验收关', en: '09 5M1E Fishbone & Acceptance Gates'},
   steps: [
     {
-      zh: '第九页讲风控和防烂尾。先看完整的 5M1E 鱼骨图和右侧风险矩阵：按屠丽宏老师“人、机、料、法、测、环”六个维度，挑出 12 项风险并责任到人。得分最高的红点是 R05 设备供货延期（15 分），已经靠第 10 天提前锁单压下去了。',
+      zh: '风险管理部分采用人、机、料、法、测、环六个维度，共识别出 12 项风险并明确对应责任人。其中评分最高的是 R05 设备供货延期，为 15 分，主要通过提前下单和替代型号进行控制。',
       en: 'Full 5M1E fishbone diagram and 5×5 risk matrix: 12 risks across Man, Machine, Material, Method, Measurement, and Environment. Top risk R05 (score 15) is mitigated via Day-10 lock-in.',
     },
     {
-      zh: '再看两道硬验收关（借鉴李卓老师的做法）：暑期初验做极限压测——20 场模拟课表全中、静坐 4 小时不误关灯、拔网线 2 秒内接管、连录 10 节同步、断连 40 秒告警，不过不开学；首月复验看真实上课数据，不过不结尾款。1.45 万储备金严禁口头加新功能。',
+      zh: '验收分为两个阶段。暑期初验进行功能与稳定性测试，包括 20 场模拟课表执行、4 小时静坐防误关、2 秒断网接管、连续录制 10 节课以及 40 秒断连告警。开学首月进行复验，核对实际运行数据后再结清尾款。1.45 万储备金仅用于经审批的变更，不接受口头加项。',
       en: 'Two hard gates: Summer Stress Test (must pass before semester) and First-Month Live Review (must pass before final payment). ¥14.5k reserve forbids verbal add-ons.',
     },
   ],
@@ -1263,11 +1263,11 @@ const s10TCO = {
   title: {zh: '10 五年总账对比（双图）', en: '10 5-Year TCO Dual Charts'},
   steps: [
     {
-      zh: '最后两页算经济账。看左图，同口径算五年总成本、储备金统一按 10% 计提：我们方案 A 共花 18.70 万（建设 15.95 万 + 五年运维 2.75 万），厂商打包卖的一体机方案 B 要 40.00 万，一间就省下 21.30 万。硬件按 2026 年政采和官方商城真实价核实为 8.18 万、留余量卡在 8.20 万。',
+      zh: '第三部分是经济测算。在同等口径及 10% 储备金条件下，本方案 A 的五年总成本为 18.70 万元，包括 15.95 万元建设投入和 2.75 万元五年运维。作为对比的厂商一体化方案 B 为 40.00 万元，两者相差 21.30 万元。其中方案 A 的硬件部分按 2026 年公开报价核实为 8.18 万元，预留少量备件余量后按 8.20 万元计入预算。',
       en: 'Left chart: 6-part stacked 5-year TCO. Scheme A totals ¥187k (¥159.5k CAPEX + ¥27.5k OPEX) vs vendor all-in-one Scheme B at ¥400k—saving ¥213k per room.',
     },
     {
-      zh: '看右图五年累计成本走势：方案 A 每年运维只花 0.55 万，方案 B 光年度软件续费和原厂备件一年就要 2.40 万，时间越长差距拉得越大。相比常规翻新 11.99 万，单间多投 3.96 万，每年净省 3700 元，另帮电教老师省下 120 小时巡检。',
+      zh: '从五年累计成本来看，方案 A 年均运维约 0.55 万元，方案 B 含年度软件续费和原厂备件，年均约 2.40 万元。与常规教室翻新 11.99 万元相比，本方案单间增量投入为 3.96 万元，年均净现金流约 0.37 万元，同时预计每年节省 120 小时人工巡检。',
       en: 'Right chart: cumulative cost over 5 years widens every year (¥5.5k/yr vs ¥24k/yr OPEX). Compared to standard renovation (¥119.9k), ΔI₁ is ¥39.6k with ¥3.7k/yr net cash saving + 120h/yr saved.',
     },
   ],
@@ -1436,7 +1436,7 @@ const s11BomEvidence = {
   title: {zh: '11 8.18 万硬件实价与政采出处', en: '11 ¥81.8k BOM & Sources'},
   steps: [
     {
-      zh: '这一页是 8.18 万硬件实价的逐项构成、2026 政采与官网出处链接，以及 5 张留底询价截图（可点击放大），供评委核查。',
+      zh: '这一页是 8.18 万硬件报价的具体明细、对应出处链接以及 5 张留底截图，主要作数据参考。',
       en: 'Itemized breakdown of the ¥81.8k hardware BOM with 2026 public procurement links and 5 archived price screenshots (click to enlarge).',
     },
   ],
@@ -1501,7 +1501,7 @@ const s12SchemeBEvidence = {
   title: {zh: '12 方案 B（40 万）拆解与公开案例', en: '12 Scheme B (¥400k) & Cases'},
   steps: [
     {
-      zh: '这一页拆解方案 B 40 万（5 年 TCO）的测算构成，并列出 4 项高校与中学公开中标及报道案例作为市场价格区间参照。',
+      zh: '这一页是方案 B 40 万五年总成本的测算构成，以及几项高校和中学的公开参考案例。',
       en: 'Breakdown of Scheme B (¥400k 5-year TCO model) alongside 4 public university/school procurement benchmarks.',
     },
   ],
@@ -1580,11 +1580,11 @@ const s11Scaling = {
   title: {zh: '13 单间三情景与 1+N 复制曲线', en: '13 Scenarios & 1+N Scaling'},
   steps: [
     {
-      zh: '这一页实话实说：看左图单间三情景（折现率 5%），哪怕在乐观情景下，只做 1 间教室五年净现值也是负的——基准是负 2.36 万、回收期 10.7 年，因为 2.45 万一次性中台对接研发费全压在了这一间头上。',
+      zh: '在 5% 折现率下对单间教室做了保守、基准和乐观三种情景测算。仅改造一间时，由于 2.45 万元的一次性中台对接研发费全部计入单间，三种情景下五年净现值均为负，基准情景为负 2.36 万元，回收期 10.7 年。',
       en: 'Left chart: across conservative, base (-¥23.6k, 10.7y payback), and optimistic scenarios, 1 room alone stays negative because ¥24.5k one-time integration R&D sits on 1 room.',
     },
     {
-      zh: '再看右图“1+N”批量复制双曲线：摊到第 9 间就越过盈亏平衡（+0.04 万/间，4.23 年）；复制到 20 间，每间增量降到 1.40 万，五年净赚 +0.20 万（回收期 3.78 年），八年含第 5 年更换净赚 +0.60 万。万一预算强砍三成到 11.2 万，先砍副摄、班牌、高阶看板并收缩接口，压到 11.19 万，死守四大底座。',
+      zh: '按多间复制摊薄研发费后，第 9 间左右达到盈亏平衡，五年净现值约 0.04 万元，回收期 4.23 年；扩展到 20 间时，每间增量投入降至 1.40 万元，五年净现值约 0.20 万元，八年约 0.60 万元。另外附有预算削减 30% 的预案，通过减少副摄、电子班牌、高阶看板和部分外接接口，可将总投入压至 11.19 万元，保留大屏、网关、布线和基础运维。',
       en: 'Right chart: scaling to N=9 breaks even (+¥0.4k/room, 4.23y); N=20 earns +¥2k in 5 yrs (3.78y) and +¥6k in 8 yrs. A 30% cut lands cleanly at ¥111.9k ≤ ¥112k.',
     },
   ],
@@ -1735,11 +1735,11 @@ const s12Insights = {
   title: {zh: '14 嘉宾启发与四条工程细节', en: '14 Guest Insights & 4 Pillars'},
   steps: [
     {
-      zh: '回头看整个方案，核心在四条结合课程与嘉宾案例的工程细节：第一，借胡敏雁老师“秤信宝”和柳玉甜老师刷卡痛点，做课表自动加讲台 4 键防呆；第二，借柳玉甜老师“丁谓修宫”和胡敏雁老师农批利旧思路，旧设备全复用、规则存在教室本地网关、数据留在校内。',
+      zh: '这一页汇总了方案中结合课程和嘉宾分享的四点思路。一是结合课表自动触发和讲台四键面板，减少教师操作步骤。二是尽量利旧原有设备，控制规则放在本地网关，数据留在校内。',
       en: 'First two pillars: inspired by Hu Minyan & Liu Yutian, schedule automation + 4-key podium removes teacher friction; Ding Wei reuse + local edge gateway keeps working gear and campus data intact.',
     },
     {
-      zh: '第三，直击 120 万智慧校园半年闲置反例，把监测、告警、处理、复盘串成自动流程，帮电教老师一年省下 120 小时人工巡检；第四，按沈迪科老师样板间和李卓老师 Know-how 沉淀思路，首间验收同步交齐点位图、开放协议表、压测清单和一页“三分钟排障卡”，全校扩建直接照抄。',
+      zh: '三是针对智慧校园闲置问题，增加状态监测和异常告警流程，减轻人工巡检负担。四是在首间样板间验收时同步整理点位图、协议表、测试清单和排障卡，方便后续其他教室复用。',
       en: 'Last two pillars: auto alerts save 120h/yr to avoid abandonment; inspired by Shen Dike & Li Zhuo, we deliver a complete campus-wide replication kit including a 3-min troubleshooting card.',
     },
   ],
@@ -1802,11 +1802,11 @@ const s13Closing3D = {
   title: {zh: '15 一句话收尾（1→20 展开）', en: '15 Closing & 1→20 Matrix'},
   steps: [
     {
-      zh: '看左边的 1 间样板间展开成全校 20 间标准教室：金色是首间示范间，蓝色是 2 到 9 间摊薄研发费，绿色是 10 到 20 间稳健盈利复制。',
+      zh: '最后是 1 到 20 间的推广示意，首间作为样板，2 到 9 间逐步摊薄研发成本，10 到 20 间实现批量复制和正收益。',
       en: 'Watch 1 gold pilot expand into 20 standard classrooms: blue marks the break-even ramp (N=2–9), teal marks profitable scale (N=10–20).',
     },
     {
-      zh: '最后用一句话收尾：这个项目不是为了把 16 万花完，而是用 15.95 万克制投入、45 天按期交工和 100% 不断课底线，把一间老教室变成全校能验收、好维护、能直接照抄的标准模板。谢谢各位老师，欢迎提问！',
+      zh: '整体来看，方案把单间投入控制在 15.95 万元、工期 45 天，并保留离线物理操作方式，形成一套可供后续扩建复用的基础改造模板。以上是我们组的汇报内容，谢谢老师。',
       en: 'Closing: not spending ¥160k for its own sake, but turning ¥159.5k, 45 days, and 100% classroom uptime into a campus-wide template. Thank you—questions welcome!',
     },
   ],
